@@ -1,0 +1,46 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "green-connectivity"
+version = "0.1.0"
+description = "可复现的城市蓝绿空间网络连通性诊断与生态廊道修复分析框架（MSPA + 电路理论 + Barrier Mapper）"
+readme = "README.md"
+requires-python = ">=3.10"
+license = "MIT"
+authors = [
+  {name = "黄力扬"},
+]
+keywords = [
+  "landscape connectivity", "circuit theory", "MSPA", "ecological corridor",
+  "Barrier Mapper", "blue-green infrastructure", "reproducibility",
+]
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "Operating System :: OS Independent",
+  "Topic :: Scientific/Engineering :: GIS",
+]
+dependencies = [
+  "numpy>=1.24",
+  "scipy>=1.10",
+  "rasterio>=1.3",
+  "shapely>=2.0",
+  "pyproj>=3.5",
+  "PyYAML>=6.0",
+]
+
+[project.optional-dependencies]
+dev = [
+  "pytest>=8.0",
+]
+
+[project.scripts]
+green-connectivity = "green_connectivity.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"

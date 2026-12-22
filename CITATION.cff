@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+message: "如使用本框架，请引用本仓库。"
+type: software
+title: "green-connectivity：城市蓝绿空间网络连通性诊断与生态廊道修复框架"
+version: 0.1.0
+date-released: "2026-12-22"
+license: MIT
+authors:
+  - family-names: 黄
+    given-names: 力扬
+repository-code: "https://github.com/hly17807605109-lab/urban-green-connectivity"
+keywords:
+  - 蓝绿空间
+  - 景观连通性
+  - 电路理论
+  - MSPA
+  - 生态廊道
+  - Barrier Mapper

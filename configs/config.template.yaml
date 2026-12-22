@@ -1,0 +1,121 @@
+# ============================================================================
+# 城市蓝绿空间网络连通性诊断与生态廊道修复 · 配置模板
+# ----------------------------------------------------------------------------
+# 本文件只保留字段与说明，**数据路径与算法参数全部留空**。
+# 使用方式：
+#   1. 复制为 my_config.yaml（或用 `python -m green_connectivity init -o my_config.yaml`）；
+#   2. 按注释逐项填写；
+#   3. 运行 `python -m green_connectivity check -c my_config.yaml --strict`
+#      查看还差哪些项；
+#   4. 校验通过后运行 `python -m green_connectivity run -c my_config.yaml`。
+#
+# 方括号 [] 表示列表，花括号 {} 表示映射；null 表示尚未填写。
+# 单位一律为米、公顷、千米、百分数，字段注释中另行标明。
+# ============================================================================
+
+project:
+  name: ""                         # 项目名称，仅写入运行日志
+
+# ---------------------------------------------------------------- 输入输出
+paths:
+  output_dir: ""                   # 输出根目录；将在其下建立 processed/ logs/ vectors/
+  landcover: ""                    # 分类栅格（GeoTIFF），类值含义见 landcover.classes
+  study_mask: ""                   # 有效区掩膜（GeoTIFF，>0 为研究区）；与 boundary 至少填一项
+  boundary: ""                     # 研究区边界（GeoJSON）；与 study_mask 至少填一项
+  boundary_datum: "wgs84"          # 边界坐标系：wgs84 或 gcj02（国内互联网地图导出常用 gcj02）
+  roads: ""                        # 道路矢量（OSM 导出 GeoJSON，含 highway 属性）
+  dem: ""                          # DEM（GeoTIFF）；启用 slope 因子时必填
+  population: ""                   # 人口栅格（GeoTIFF，每像元人数）；启用 population 因子或服务评估时必填
+  impervious_ratio: ""             # 不透水面率栅格（GeoTIFF，0–1）；不填则由 landcover 中 built 类生成
+  subdistrict: ""                  # 分区编码栅格（GeoTIFF，整数编码）；用于分区统计，可选
+  subdistrict_names: {}            # 分区编码 → 名称，如 {1: "分区A", 2: "分区B"}；可选
+
+# ---------------------------------------------------------------- 坐标系
+crs:
+  work: ""                         # 工作投影坐标系，须为米制投影（例如当地高斯-克吕格或 UTM 带号）
+  geographic: "EPSG:4326"          # 经纬度坐标系，用于边界/道路的坐标转换
+
+# ---------------------------------------------------------------- 分析网格
+grid:
+  res_m: null                      # 分析分辨率（米）；须与 grid.reference 或 landcover 的像元大小一致
+  reference: ""                    # 与目标网格对齐的参考栅格；留空则以 landcover 自身网格为准
+  bounds: null                     # 可选，[xmin, ymin, xmax, ymax]（工作投影坐标）；留空则继承参考栅格范围
+
+# ---------------------------------------------------------------- 土地覆盖语义
+landcover:
+  classes: {}                      # 类值 → 名称，如 {1: "forest", 2: "built", ...}
+  green: []                        # 计入生态前景的类值（如林地、灌丛、草地）
+  forest: []                       # 森林类值（可选，用于结果解释）
+  built: []                        # 建成区类值
+  water: []                        # 水体类值
+  barren: []                       # 裸地类值（可选，与 built 一并用于可腾退用地识别）
+
+# ---------------------------------------------------------------- MSPA
+mspa:
+  edge_width_m: null               # 边缘宽度（米），通常取 1–2 个像元宽
+  min_patch_m2: null               # 碎斑剔除阈值（平方米），先填小孔、再剔碎斑
+  fill_factor: null                # 填孔上限 = min_patch_m2 × fill_factor
+  min_core_m2: null                # 进入核心斑块统计的最小核心面积（平方米）
+
+# ---------------------------------------------------------------- 源地筛选
+sources:
+  min_area_ha: null                # 源地最小面积（公顷）
+  min_inner_radius_m: null         # 斑块内切半径下限（米），排除细长绿带
+  min_inner_ratio: null            # 内切半径 / 同面积圆半径的下限（0–1）
+  max_n: null                      # 源地数量上限（按面积取前 n）
+
+# ---------------------------------------------------------------- 阻力面
+resistance:
+  mode: ""                         # "landcover"：地类查表；"factors"：多因子指数合成
+  base: null                       # 基础阻力（因子全为 0 时的通行代价）
+  landcover_table: {}              # mode=landcover 时填：类别名 → 阻力（正数）
+  default_landcover_class: ""      # 未列入表中的类使用的档位名；留空则取表内最大值
+  factors: {}                      # mode=factors 时填：因子名 → 权重（相对大小即可）
+                                   # 可选因子：impervious / road / population / slope
+  slope_cap_deg: null              # 坡度饱和阈值（度），启用 slope 因子时必填
+  slope_median_size: null          # 求坡前中值滤波窗口（像元，奇数），城市地区常用 5；启用 slope 时必填
+  population_percentile: null      # 人口因子封顶分位（0–100）；启用 population 时必填
+  road_rules: {}                   # 道路等级 → {strength: 0–1, half_width_m: 米}；启用 road 因子时必填
+
+# ---------------------------------------------------------------- 电路求解
+circuit:
+  diagonal: false                  # 是否加入对角邻接；建议 false（与 Circuitscape 4 邻域一致）
+  source_caliber: "patch"          # 源区口径：v0.1 仅支持 patch（整块斑块短接为一个超节点）
+  r_scale: null                    # 扩散概率尺度；留空则按非对角等效电阻中位数自动定标
+
+# ---------------------------------------------------------------- 廊道与夹点
+corridor:
+  current_breaks_pct: []           # 累积电流分级分位（升序），如 [75, 90, 97, 99]
+  pinch_current_pct: null          # 夹点/瓶颈的电流分位阈值
+  pinch_res_low_pct: null          # 夹点的阻力分位上限
+  pinch_res_high_pct: null         # 瓶颈的阻力分位下限
+
+# ---------------------------------------------------------------- 断点识别（Barrier Mapper）
+barrier:
+  n_windows: null                  # 候选窗心数（瓶颈指数非极大抑制后）
+  min_dist_px: null                # 窗心最小间隔（像元）
+  window_sizes_m: []               # 候选窗口边长（米），如 [300, 600, 900]
+  removal_floor: null              # 移除窗口后的阻力下限
+  top_k: null                      # 进入修复方案与情景评估的断点数量
+
+# ---------------------------------------------------------------- 廊道宽度分级
+width:
+  chunk_step_m: null               # 沿廊道等长分段长度（米）
+  tiers: []                        # 宽度档位，按 min_class 从高到低排列，每项：
+                                   #   {name: "档位名", min_class: 电流等级下界,
+                                   #    width_m: 廊道宽度, buffer_m: 管控缓冲带宽度}
+
+# ---------------------------------------------------------------- 方案附加参数
+plan:
+  sensitivity_widths_m: []         # 宽度灵敏度对照（统一宽度，米），如 [50, 100, 200]；可选
+
+# ---------------------------------------------------------------- 情景评估
+scenario:
+  repair_floor: null               # 道路像元修复后的阻力（架桥/涵洞口径）
+  sensitivity_floors: []           # 修复后阻力的敏感性取值列表；可选
+  encroach_resistance: null        # 反事实情景：夹点被开发后的阻力水平
+  cumulative_tiers: []             # 累积修复档位，如 [{label: "修复前2处", n_windows: 2}, ...]；留空则逐处累加
+
+# ---------------------------------------------------------------- 服务评估
+service:
+  radius_m: null                   # 廊道服务半径（米）
