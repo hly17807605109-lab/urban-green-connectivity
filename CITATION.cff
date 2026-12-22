@@ -1,7 +1,7 @@
 cff-version: 1.2.0
 message: "如使用本框架，请引用本仓库。"
 type: software
-title: "green-connectivity：城市蓝绿空间网络连通性诊断与生态廊道修复框架"
+title: "蓝绿连通性（green-connectivity）：城市蓝绿空间网络连通性诊断与生态廊道修复框架"
 version: 0.1.0
 date-released: "2026-12-22"
 license: MIT

@@ -36,11 +36,14 @@ dev = [
 ]
 
 [project.scripts]
-green-connectivity = "green_connectivity.cli:main"
+green-connectivity = "蓝绿连通性.命令行:main"
+"蓝绿连通性" = "蓝绿连通性.命令行:main"
 
 [tool.setuptools.packages.find]
-where = ["src"]
+where = ["源码"]
 
 [tool.pytest.ini_options]
-testpaths = ["tests"]
+testpaths = ["测试"]
+pythonpath = ["源码"]
+python_files = ["测试_*.py"]
 addopts = "-q"

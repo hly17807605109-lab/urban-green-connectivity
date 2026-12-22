@@ -1,4 +1,4 @@
-# green-connectivity
+# 蓝绿连通性（urban-green-connectivity）
 
 **城市蓝绿空间网络连通性诊断与生态廊道修复的可复现分析框架**
 
@@ -21,6 +21,7 @@ Barrier Mapper 断点定位、廊道分档定宽、修复情景重算与廊道�
 - [为什么需要它](#为什么需要它)
 - [方法链路](#方法链路)
 - [仓库结构](#仓库结构)
+- [论文样例](#论文样例)
 - [快速开始](#快速开始)
 - [配置与数据](#配置与数据)
 - [输出约定](#输出约定)
@@ -63,46 +64,65 @@ flowchart LR
   G --> I
 ```
 
-更细的步骤、输入输出与参数对应关系见 [`docs/方法方案.md`](docs/方法方案.md)。
+更细的步骤、输入输出与参数对应关系见 [`文档/01_方法方案.md`](文档/01_方法方案.md)。
 
 ## 仓库结构
 
 ```text
 urban-green-connectivity/
-├── README.md
-├── LICENSE                       MIT
-├── CITATION.cff
-├── pyproject.toml                可 pip 安装的包配置
-├── requirements.txt
-├── configs/
-│   └── config.template.yaml      配置模板（数据与参数全部留空）
-├── data/
-│   └── README.md                 数据目录说明（不随仓库分发数据）
-├── docs/
-│   ├── 方法方案.md                核心方法文档
-│   ├── 数据与参数.md              输入规格、参数手册、输出清单
-│   ├── 复现指南.md                从零复现的操作步骤
-│   └── assets/workflow.svg       流程图
-├── src/green_connectivity/
-│   ├── config.py                 配置加载与完整性校验
-│   ├── geo_io.py                 栅格/矢量读写、投影与网格
-│   ├── landcover.py              分类栅格 → 绿地前景
-│   ├── mspa.py                   形态学空间格局分析
-│   ├── sources.py                核心斑块形态指标与源地筛选
-│   ├── terrain.py                DEM → 坡度
-│   ├── roads.py                  OSM 道路 → 阻隔强度
-│   ├── resistance.py             阻力面合成
-│   ├── qa.py                     重采样纯度与产品一致性
-│   ├── circuit.py                等效电阻、累积电流、PC/dPC
-│   ├── corridor.py               电流分级、夹点/瓶颈、LCP、断点窗口
-│   ├── design.py                 廊道分档、带宽面、可腾退用地
-│   ├── scenario.py               工程措施、情景重算
-│   ├── service.py                廊道缓冲服务人口
-│   ├── pipeline.py               配置驱动的九阶段流水线
-│   └── cli.py                    命令行入口
-├── scripts/run.py                薄壳脚本（等价 python -m green_connectivity）
-└── tests/                        合成数据单元测试
+├── README.md                      仓库首页（GitHub 只识别这个文件名）
+├── LICENSE                        MIT 许可（GitHub 只识别这个文件名）
+├── CITATION.cff                   引用信息（GitHub 只识别这个文件名）
+├── pyproject.toml                 Python 打包配置
+├── requirements.txt               依赖清单
+├── .github/workflows/ci.yml       持续集成（GitHub 约定路径）
+├── 配置/
+│   └── 配置模板.yaml               配置模板（数据与参数全部留空）
+├── 数据/
+│   └── 说明.md                    数据目录说明（不随仓库分发数据）
+├── 文档/
+│   ├── 01_方法方案.md              核心方法文档
+│   ├── 02_数据与参数.md            输入规格、参数手册、输出清单
+│   ├── 03_复现指南.md              从零复现的操作步骤
+│   ├── 图/方法流程图.svg           九阶段流程图
+│   └── 论文样例/
+│       ├── 论文样例.pdf            匿名校样（应用本框架的完整论文）
+│       ├── 论文样例.docx           匿名校样（可编辑版）
+│       └── 说明.md                样例说明与匿名化处理
+├── 源码/蓝绿连通性/
+│   ├── __init__.py                包说明与分层结构
+│   ├── __main__.py                支持 python -m 蓝绿连通性
+│   ├── 配置.py                     配置加载与完整性校验
+│   ├── 地理读写.py                 栅格/矢量读写、投影与网格
+│   ├── 土地覆盖.py                 分类栅格 → 绿地前景
+│   ├── 形态格局.py                 形态学空间格局分析（MSPA）
+│   ├── 源地筛选.py                 核心斑块形态指标与源地筛选
+│   ├── 地形.py                     DEM → 坡度
+│   ├── 道路阻隔.py                 OSM 道路 → 阻隔强度
+│   ├── 阻力面.py                   阻力面合成
+│   ├── 质量检验.py                 重采样纯度与产品一致性
+│   ├── 电路连通性.py               等效电阻、累积电流、PC/dPC
+│   ├── 廊道与断点.py               电流分级、夹点/瓶颈、LCP、断点窗口
+│   ├── 廊道宽度.py                 廊道分档、带宽面、可腾退用地
+│   ├── 修复情景.py                 工程措施、情景重算
+│   ├── 服务评估.py                 廊道缓冲服务人口
+│   ├── 流水线.py                   配置驱动的九阶段流水线
+│   └── 命令行.py                   命令行入口
+└── 测试/                          合成数据单元测试（7 个文件、27 项）
 ```
+
+> 仓库内除 `README.md`、`LICENSE`、`CITATION.cff`、`pyproject.toml`、`requirements.txt`、
+> `.gitignore`、`.github/workflows/ci.yml` 与 Python 要求的 `__init__.py`、`__main__.py` 外，
+> 其余文件与目录均按中文用途命名。
+
+## 论文样例
+
+[`文档/论文样例/论文样例.pdf`](文档/论文样例/论文样例.pdf) 是一篇**已应用本框架**的完整课程设计论文
+（约 5000 字，含技术路线、结果图表与修复方案），作为方法输出形式与写作组织的参考样例。
+
+样例已移除封面学号姓名、正文中的导师姓名与文档属性中的作者信息；论文中的研究区、数据与参数
+仅用于示例，不代表框架的默认值，框架本身不含任何研究区常量。详见
+[`文档/论文样例/说明.md`](文档/论文样例/说明.md)。
 
 ## 快速开始
 
@@ -117,20 +137,21 @@ source .venv/bin/activate            # Windows: .venv\Scripts\activate
 pip install -e ".[dev]"
 
 # 3. 由模板生成自己的配置
-python -m green_connectivity init -o configs/my_config.yaml
+python -m 蓝绿连通性 init -o 配置/配置.yaml
+# 亦可直接使用安装后的命令：蓝绿连通性 init -o 配置/配置.yaml
 
 # 4. 填写数据路径与参数后校验
-python -m green_connectivity check -c configs/my_config.yaml --strict
+python -m 蓝绿连通性 check -c 配置/配置.yaml --strict
 
 # 5. 运行全部阶段（或 --stages 指定阶段）
-python -m green_connectivity run -c configs/my_config.yaml
+python -m 蓝绿连通性 run -c 配置/配置.yaml
 ```
 
 仓库当前状态下的模板校验：
 
 ```bash
-python -m green_connectivity check -c configs/config.template.yaml
-# 输出：待填写项（N）：…… ；提示：……
+python -m 蓝绿连通性 check -c 配置/配置模板.yaml
+# 输出：待填写项（30）：…… ；提示：……
 ```
 
 `run` 子命令在配置不完整时会直接退出并列出缺失项，不会用默认值静默出结果。
@@ -138,11 +159,11 @@ python -m green_connectivity check -c configs/config.template.yaml
 
 ## 配置与数据
 
-- **数据不随仓库分发**：把分类栅格、边界/掩膜、道路、DEM、人口等放在仓库外或 `data/`（已被 `.gitignore` 排除）。
-- **所有参数留空**：`configs/config.template.yaml` 中每个字段都附有单位与含义注释；
-  最小可运行配置、字段说明与取值依据见 [`docs/数据与参数.md`](docs/数据与参数.md)。
+- **数据不随仓库分发**：把分类栅格、边界/掩膜、道路、DEM、人口等放在仓库外或 `数据/`（已被 `.gitignore` 排除）。
+- **所有参数留空**：`配置/配置模板.yaml` 中每个字段都附有单位与含义注释；
+  最小可运行配置、字段说明与取值依据见 [`文档/02_数据与参数.md`](文档/02_数据与参数.md)。
 - **网格要求**：分类栅格与参考栅格须为同一米制投影与分辨率；其余栅格由流水线重采样到该网格。
-- **配置快照**：每次运行结束会把实际使用的配置写入 `logs/config_used.yaml`，便于复现与审计。
+- **配置快照**：每次运行结束会把实际使用的配置写入 `日志/配置记录.yaml`，便于复现与审计。
 
 ## 输出约定
 
@@ -150,15 +171,15 @@ python -m green_connectivity check -c configs/config.template.yaml
 
 | 目录 | 内容 |
 |---|---|
-| `processed/` | 标准栅格：`landcover.tif`、`study_mask.tif`、`road_barrier.tif`、`slope_deg.tif`、`population.tif`、`mspa.tif`、`sources.tif`、`resistance.tif`、`current.tif`、`current_class.tif`、`pinch_bottleneck.tif`、`reff_matrix.npy` 等 |
-| `vectors/` | `sources.geojson`、`corridor_lcp.geojson`、`barrier_windows.geojson`、`plan_bands.geojson`、`plan_corridor_segs.geojson` |
-| `logs/` | 各阶段统计 JSON、CSV 表（`sources.csv`、`reff.csv`、`dpc.csv`、`barrier.csv`、`plan_tiers.csv`、`scenario_*.csv`、`service*.csv`）与 `config_used.yaml` |
+| `处理结果/` | 标准栅格：`土地覆盖.tif`、`研究区掩膜.tif`、`道路阻隔.tif`、`坡度.tif`、`人口.tif`、`形态格局.tif`、`生态源地.tif`、`阻力面.tif`、`累积电流.tif`、`电流分级.tif`、`夹点瓶颈.tif`、`等效电阻矩阵.npy` 等 |
+| `矢量/` | `生态源地.geojson`、`廊道轴线.geojson`、`断点窗口.geojson`、`修复带宽面.geojson`、`廊道分段.geojson` |
+| `日志/` | 各阶段统计 JSON、CSV 表（`生态源地.csv`、`等效电阻.csv`、`斑块重要性.csv`、`断点窗口.csv`、`宽度分档.csv`、`单点情景.csv`、`累积情景.csv`、`廊道服务.csv`、`分区服务.csv`）与 `配置记录.yaml` |
 
-完整文件与字段说明见 [`docs/数据与参数.md`](docs/数据与参数.md#输出清单)。
+完整文件与字段说明见 [`文档/02_数据与参数.md`](文档/02_数据与参数.md#输出清单)。
 
 ## 测试
 
-测试全部基于合成栅格，不依赖外部数据或网络：
+测试全部基于合成数据，不依赖外部数据或网络：
 
 ```bash
 pytest
@@ -169,9 +190,10 @@ pytest
 
 ## 文档
 
-- [`docs/方法方案.md`](docs/方法方案.md)：问题界定、总体框架、各步模型与公式、质控、适用边界、参考文献。
-- [`docs/数据与参数.md`](docs/数据与参数.md)：输入数据规格、参数手册、输出清单。
-- [`docs/复现指南.md`](docs/复现指南.md)：从环境安装到结果核查的完整操作步骤。
+- [`文档/01_方法方案.md`](文档/01_方法方案.md)：问题界定、总体框架、各步模型与公式、质控、适用边界、参考文献。
+- [`文档/02_数据与参数.md`](文档/02_数据与参数.md)：输入数据规格、参数手册、输出清单。
+- [`文档/03_复现指南.md`](文档/03_复现指南.md)：从环境安装到结果核查的完整操作步骤。
+- [`文档/论文样例/`](文档/论文样例/)：去个人信息的论文样例与说明。
 
 ## 引用与许可
 

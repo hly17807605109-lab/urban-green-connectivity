@@ -17,6 +17,6 @@ jobs:
           python -m pip install --upgrade pip
           pip install -e ".[dev]"
       - name: Check config template
-        run: python -m green_connectivity check -c configs/config.template.yaml
+        run: python -m 蓝绿连通性 check -c 配置/配置模板.yaml
       - name: Run tests
         run: pytest

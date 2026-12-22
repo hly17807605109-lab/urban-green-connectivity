@@ -11,10 +11,10 @@ venv/
 .coverage
 htmlcov/
 
-# 数据与中间成果（仅保留 data/README.md）
-data/**
-!data/README.md
-outputs/
+# 数据与中间成果（仅保留 数据/说明.md）
+数据/**
+!数据/说明.md
+输出/
 out/
 *.tif
 *.tiff
@@ -23,8 +23,8 @@ out/
 *.geojson.tmp
 
 # 本地配置（模板保留）
-configs/config.yaml
-configs/my_config.yaml
+配置/配置.yaml
+配置/我的配置.yaml
 
 # 编辑器与系统
 .idea/
